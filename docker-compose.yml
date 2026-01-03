@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .  # Build from current directory (savemyname/)
+      dockerfile: Dockerfile
+    image: savemyname-backend  # Name of the built image
+    container_name: savemyname-backend
+    ports:
+      - "8000:8000"  # Map host port 8000 to container port 8000
+    env_file:
+      - .env  # Load environment variables from .env (e.g., API keys)
+    volumes:
+      - .:/app  # Mount the project root for development (hot-reload; remove for production)
+      - ./users.json:/app/users.json  # Persist users.json across container restarts
+      - ./credentials.json:/app/credentials.json  # Persist credentials.json if needed
+    restart: unless-stopped  # Auto-restart on failure
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]  # --reload for dev; remove for prod
